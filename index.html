@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>屁王兄弟 · 双人飞行大冒险</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="game"></canvas>
+
+    <!-- 游戏内 HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-players">
+        <div class="pcard" id="pcard0">
+          <div class="pav p1">1P</div>
+          <div class="pinfo">
+            <div class="pname">红屁屁兔</div>
+            <div class="hearts" id="hearts0"></div>
+            <div class="fuel"><div class="fuel-fill p1" id="fuel0"></div></div>
+          </div>
+        </div>
+        <div class="pcard" id="pcard1">
+          <div class="pav p2">2P</div>
+          <div class="pinfo">
+            <div class="pname">蓝屁屁兔</div>
+            <div class="hearts" id="hearts1"></div>
+            <div class="fuel"><div class="fuel-fill p2" id="fuel1"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-mid">
+        <div class="hud-level" id="hudLevel">青草乐园</div>
+        <div class="hud-stats">
+          <span class="hud-star"><i class="ico-star"></i><b id="hudStars">0/4</b></span>
+          <span class="hud-coin"><i class="ico-coin"></i><b id="hudCoins">0</b></span>
+        </div>
+        <div class="hud-hint" id="hudHint">收集星星，冲向终点旗</div>
+      </div>
+
+      <div class="hud-btns">
+        <button class="icon-btn" id="btnMute" title="音效开关" aria-label="音效开关">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/>
+            <path class="wave" d="M15.5 8.6a5 5 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path class="wave" d="M18 6.2a8.4 8.4 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path class="mute-line" d="M16 8l6 8M22 8l-6 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="mini-btn" id="btnPause">暂停</button>
+        <button class="mini-btn danger" id="btnHome">返回主界面</button>
+      </div>
+    </div>
+
+    <div id="toasts"></div>
+  </div>
+</div>
+
+<!-- 主界面 -->
+<section id="menu" class="screen menu-screen">
+  <div class="menu-glow"></div>
+  <div class="menu-inner">
+    <div class="logo-wrap">
+      <div class="logo-sub">双人同屏 · 放屁飞行</div>
+      <h1 class="logo"><span>屁</span><span>王</span><span>兄</span><span>弟</span></h1>
+      <div class="logo-tag">POOT BROS. ADVENTURE</div>
+    </div>
+    <div class="menu-btns">
+      <button class="big-btn primary" id="btnStart">开始游戏</button>
+      <button class="big-btn" id="btnShop">商城</button>
+    </div>
+    <div class="menu-foot">
+      <div class="wallet"><i class="ico-coin"></i><span id="menuCoins">0</span></div>
+      <button class="link-btn" id="btnHelp">操作说明</button>
+      <button class="link-btn" id="btnMuteMenu">音效：开</button>
+    </div>
+    <div class="menu-controls">
+      <span class="ctrl-pill p1">1P：W 放屁上升 · A / D 移动</span>
+      <span class="ctrl-pill p2">2P：↑ 放屁上升 · ← / → 移动</span>
+    </div>
+  </div>
+</section>
+
+<!-- 关卡选择 -->
+<section id="levelselect" class="screen panel-screen hidden">
+  <div class="panel wide">
+    <h2 class="panel-title">选择关卡</h2>
+    <p class="panel-sub">每关都要收集足够的星星才能冲向终点旗，草丛、金字塔和水晶洞里藏着秘密。</p>
+    <div class="level-grid">
+      <button class="level-card" data-level="0">
+        <div class="lc-art"><canvas class="lc-canvas" data-theme="grass" width="480" height="240"></canvas><span class="lc-num">1</span></div>
+        <div class="lc-body">
+          <div class="lc-name">青草乐园</div>
+          <div class="lc-desc">软乎乎的草地，小心头顶的落石</div>
+          <div class="lc-meta"><span><i class="ico-star"></i> 需 4 颗星</span><span class="best" data-best="grass"></span></div>
+        </div>
+      </button>
+      <button class="level-card" data-level="1">
+        <div class="lc-art"><canvas class="lc-canvas" data-theme="desert" width="480" height="240"></canvas><span class="lc-num">2</span></div>
+        <div class="lc-body">
+          <div class="lc-name">黄沙迷城</div>
+          <div class="lc-desc">移动平台和尖刺仙人掌，落石随时会掉</div>
+          <div class="lc-meta"><span><i class="ico-star"></i> 需 4 颗星</span><span class="best" data-best="desert"></span></div>
+        </div>
+      </button>
+      <button class="level-card" data-level="2">
+        <div class="lc-art"><canvas class="lc-canvas" data-theme="cave" width="480" height="240"></canvas><span class="lc-num">3</span></div>
+        <div class="lc-body">
+          <div class="lc-name">幽光洞穴</div>
+          <div class="lc-desc">滑溜溜的冰晶平台，落石与尖刺双倍危险</div>
+          <div class="lc-meta"><span><i class="ico-star"></i> 需 4 颗星</span><span class="best" data-best="cave"></span></div>
+        </div>
+      </button>
+    </div>
+    <div class="panel-actions">
+      <button class="ghost-btn" id="btnLevelBack">返回主界面</button>
+    </div>
+  </div>
+</section>
+
+<!-- 商城 -->
+<section id="shop" class="screen panel-screen hidden">
+  <div class="panel wide shop-panel">
+    <div class="shop-head">
+      <h2 class="panel-title">屁屁商城</h2>
+      <div class="wallet big"><i class="ico-coin"></i><span id="shopCoins">0</span></div>
+      <button class="ghost-btn" id="btnShopBack">返回主界面</button>
+    </div>
+    <p class="panel-sub">用闯关捡到的金币兑换服饰，通关后金币才会存进钱包。</p>
+    <div class="shop-tabs">
+      <button class="tab active" data-target="0">1P 红屁屁兔</button>
+      <button class="tab" data-target="1">2P 蓝屁屁兔</button>
+      <span class="shop-note">已拥有服饰两个角色通用</span>
+    </div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+</section>
+
+<!-- 操作说明 -->
+<section id="help" class="overlay hidden">
+  <div class="dialog">
+    <h2>怎么玩</h2>
+    <div class="help-grid">
+      <div class="help-row"><b class="p1">1P 红屁屁兔</b><span>W 放屁上升（按住连喷）</span><span>A / D 左右移动</span></div>
+      <div class="help-row"><b class="p2">2P 蓝屁屁兔</b><span>↑ 放屁上升（按住连喷）</span><span>← / → 左右移动</span></div>
+    </div>
+    <ul class="help-list">
+      <li>长按放屁键可持续飞行，但会消耗能量；能量耗尽后就放不出屁，要落地休息一会儿或吃星星才能恢复。</li>
+      <li>每关要收集够 4 颗星星，终点旗上的锁才会打开。</li>
+      <li>两个人每关各有 3 次机会；任意一人用完，本局重来，局内收集全部清空。</li>
+      <li>踩住压力开关，同伴才能拿到笼子里的星星。</li>
+      <li>拦路的能量门需要两人同时踩住两块开关，踩开后就会一直打开。</li>
+      <li>蘑菇平台会把你弹得更高，冰晶平台则会打滑。</li>
+      <li>头顶落石会先抖动预警，看到红色感叹号就快躲开。</li>
+      <li>两个角色可以互相碰撞借力，踩着同伴能弹得更高。</li>
+    </ul>
+    <button class="big-btn primary" id="btnHelpClose">知道啦</button>
+  </div>
+</section>
+
+<!-- 暂停 -->
+<section id="pause" class="overlay hidden">
+  <div class="dialog">
+    <h2>暂停中</h2>
+    <p class="dialog-sub">喘口气，屁屁还能再飞。</p>
+    <div class="dialog-btns">
+      <button class="big-btn primary" id="btnResume">继续游戏</button>
+      <button class="big-btn" id="btnRestart">重开本关（清空本局）</button>
+      <button class="big-btn danger-outline" id="btnPauseHome">返回主界面</button>
+    </div>
+    <p class="tip">返回主界面会丢掉本局收集的金币和星星。</p>
+  </div>
+</section>
+
+<!-- 通关 -->
+<section id="clear" class="overlay hidden">
+  <div class="dialog clear-dialog">
+    <div class="clear-badge"><i class="ico-star big"></i></div>
+    <h2 id="clearTitle">关卡通关！</h2>
+    <p class="dialog-sub" id="clearSub">屁屁飞得漂亮！</p>
+    <div class="stat-rows">
+      <div><span>收集星星</span><b id="clearStars">4 / 5</b></div>
+      <div><span>局内金币</span><b id="clearCoins">+0</b></div>
+      <div><span>星星奖励</span><b id="clearBonus">+0</b></div>
+      <div><span>钱包余额</span><b id="clearWallet">0</b></div>
+    </div>
+    <div class="dialog-btns row">
+      <button class="big-btn primary" id="btnNext">下一关</button>
+      <button class="big-btn" id="btnReplay">再玩一次</button>
+      <button class="big-btn" id="btnClearHome">返回主界面</button>
+    </div>
+  </div>
+</section>
+
+<!-- 失败 -->
+<section id="fail" class="overlay hidden">
+  <div class="dialog fail-dialog">
+    <h2>机会用完了！</h2>
+    <p class="dialog-sub" id="failSub">有一位小伙伴的 3 次机会全部用完，本局收集已清空。</p>
+    <div class="stat-rows">
+      <div><span>丢失金币</span><b id="failCoins">0</b></div>
+      <div><span>丢失星星</span><b id="failStars">0</b></div>
+    </div>
+    <div class="dialog-btns">
+      <button class="big-btn primary" id="btnRetry">重试本关</button>
+      <button class="big-btn" id="btnFailHome">返回主界面</button>
+    </div>
+  </div>
+</section>
+
+<!-- 返回确认 -->
+<section id="confirm" class="overlay hidden">
+  <div class="dialog">
+    <h2>返回主界面？</h2>
+    <p class="dialog-sub">本局收集的金币和星星会全部丢失，已存进钱包的金币不受影响。</p>
+    <div class="dialog-btns row">
+      <button class="big-btn primary" id="btnConfirmYes">确定返回</button>
+      <button class="big-btn" id="btnConfirmNo">继续游戏</button>
+    </div>
+  </div>
+</section>
+
+<script src="js/core.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
